@@ -1,0 +1,97 @@
+UMAP Studio v1.4.0-preview.1  |  Windows x64
+
+GET STARTED
+
+1. Extract the entire ZIP to a local folder. Keep UMAP Studio.exe, app,
+   runtime and the other files together. Double-click UMAP Studio.exe.
+2. To add a desktop icon, run Create desktop shortcut.cmd. Run it again
+   if you move the extracted folder.
+3. The interface initially follows your system language. Choose English
+   or 中文 to switch. UMAP Studio remembers your choice.
+4. Start the guided tour with the simulated dataset. Use the arrow keys
+   to move between steps and Esc to exit. Replay it from Help → Guided tour.
+
+TRY A PLOT
+
+In Clusters & samples, set Color by to celltype and Split by to condition.
+Hover over a point for details. Click a legend swatch to change its color.
+Scroll to zoom, drag to pan and double-click to reset the view.
+
+Choose Gene expression, paste Tnnt2 Col1a1 Pecam1 and press Enter. The
+demo displays one panel per gene. Violin and Dot plot use the same gene
+selection. Try Composition to compare cell fractions or counts by sample.
+
+Choose Export PDF to save the active plot to Downloads. The arrow beside
+it offers SVG, PNG, TIFF and CSV. Zoom affects the preview only. Export
+any plots you want to keep before closing the window.
+
+OPEN YOUR DATA
+
+Choose Open files and select one or more processed Seurat or
+SingleCellExperiment RDS files or AnnData H5AD files. You can also paste
+full paths, one per line, or drag files onto UMAP Studio.exe.
+
+Only open RDS files from trusted sources. The app uses saved values,
+coordinates and annotations without overwriting the input files.
+
+Choose the grouping field that matches your dataset. For Seurat, the
+original meta.data columns and current identities (active.ident) are
+available. AnnData fields come from obs. To inspect different PCs, select
+a saved PCA embedding and choose two different components.
+
+To compare files side by side, click a plot to edit or export it. The teal
+border marks the active plot. Sync plot & colors copies the plot type,
+genes and color settings. Each file keeps its own coordinates, groups,
+filters and expression layer. Independently calculated embeddings do not
+share a coordinate system. Use New window for a separate session.
+
+CHECK THE EXPRESSION SCALE
+
+If a gene is missing, check its spelling and the selected expression
+matrix. A layer name alone does not tell you how the values were processed.
+Before comparing colors across files, check that expression units match
+and set the same numeric limits. Gamma and clipping affect colors only.
+
+In a dot plot, color shows the group mean. Dot area shows the fraction of
+measured values above zero. This fraction does not measure detection in
+centered or scaled data. Composition percentages use the cells remaining
+in each x-axis group after filtering.
+
+EXPLORE SPATIAL DATA
+
+Choose Spatial and select a tissue section. Leave the gene list empty to
+see spot locations. Enter a gene to map expression or use Groups / regions
+to color spots by an annotation. All sections uses one scale per gene
+across the displayed sections. The quarter-turn buttons rotate the tissue
+image and spots together. Use the slider or enter an angle for finer control.
+Each section retains its rotation for the current session.
+
+Spatial H5AD files need coordinates in obsm/spatial or obsm/X_spatial.
+Image overlays require a matching tissue image and scale information.
+Without a reliable match, the app can show coordinates alone. Use the
+estimated spot diameter for display only.
+
+For PDF and SVG, the tissue image stays raster while spots and text remain
+vector elements. Turn off Show tissue image for an entirely vector plot.
+The spatial CSV includes barcodes, original and rotated display coordinates,
+and the selected layer values, including hidden zeros.
+
+SYSTEM AND SUPPORT
+
+The portable build includes Python, R and their application dependencies.
+It requires Windows 10 or 11 x64, .NET Framework 4.7.2 or later and the
+Microsoft Edge WebView2 Runtime. If WebView2 is missing, get it from
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+The app uses a local service on 127.0.0.1. Each RDS uses its own R process.
+Close unused datasets with the × on their tabs to release memory. Objects
+that reference external matrices may need the original files. Some H5AD
+compression formats require additional plugins.
+
+For help, visit https://github.com/ZhangPC-MoonBird/UMAP-Studio/issues
+Include the app version, file format, steps to reproduce and a redacted
+error message. Use simulated examples and keep private files, paths,
+identifiers and credentials out of public reports.
+
+The MIT license covers UMAP Studio code. Refer to the bundled third-party
+inventory and license files for the runtimes and libraries.

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UMAP Studio · 单细胞绘图</title>
+  <link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tour.css">
+  <link rel="stylesheet" href="/workspace.css">
+  <script src="/app.js" defer></script>
+  <script src="/viewport.js" defer></script>
+  <script src="/colors.js" defer></script>
+  <script src="/spatial.js" defer></script>
+  <script src="/workspace.js" defer></script>
+  <script src="/tour.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="/icon.svg" alt="">UMAP <span>Studio</span></div>
+  <button id="open" class="outline"><i data-i="folder"></i>打开数据</button>
+  <button id="newWindow" class="text" title="在另一个独立窗口打开数据"><i data-i="window"></i>新窗口</button>
+  <div class="spacer"></div>
+  <span class="local"><u></u>本地运行</span>
+  <button class="text" id="language" lang="en">English</button>
+  <button id="help" class="text"><i data-i="help"></i>使用帮助</button>
+  <div class="export">
+    <button class="primary" id="save"><i data-i="download"></i>导出 PDF</button>
+    <button class="primary" id="formats" title="更多导出格式" aria-label="更多导出格式"><i data-i="down"></i></button>
+    <section class="pop" id="menu" hidden>
+      <div class="muted cap">导出当前图形</div>
+      <button data-fmt="pdf"><b>PDF</b>矢量图</button>
+      <button data-fmt="svg"><b>SVG</b>可编辑矢量图</button>
+      <button data-fmt="png"><b>PNG</b>位图</button>
+      <button data-fmt="tiff"><b>TIFF</b>无损压缩位图</button>
+      <label>位图分辨率<select id="dpi"><option>150</option><option selected>300</option><option>600</option></select>dpi</label>
+      <label><input type="checkbox" id="transparent">透明背景</label>
+      <hr><button data-fmt="csv"><b>CSV</b>绘图汇总表</button>
+    </section>
+  </div>
+</header>
+<div class="shell">
+  <aside>
+    <div class="data">
+      <div class="line"><i data-i="database"></i><strong id="filename">读取中…</strong><small id="kind"></small></div>
+      <div class="metrics"><div><b id="nCells">—</b><span id="unit">细胞</span></div><div><b id="nGenes">—</b>基因</div><div><b id="nFields">—</b>字段</div></div>
+    </div>
+    <div id="settings">
+      <section>
+        <div class="sectionHead"><i data-i="sliders"></i>绘图设置<button class="subtle" id="reset"><i data-i="reset"></i>重置</button></div>
+        <div id="spatialControls" hidden>
+          <div class="field">
+            <div class="line"><label for="section">组织切片</label><span id="sectionCount"></span></div>
+            <select id="section"></select>
+            <div class="sliceNav" id="sliceNav"><button id="prevSection">‹ 上一张</button><button id="allSections">全部切片</button><button id="nextSection">下一张 ›</button></div>
+          </div>
+          <div id="spatialMode" class="segmented"><button id="spatialGenes">基因表达</button><button id="spatialGroups">分群 / 区域</button></div>
+          <label class="imageToggle" id="linkScale"><input id="allSliceScale" type="checkbox">单张查看时沿用全部切片色阶</label>
+        </div>
+        <div class="field" id="embField"><label for="embedding">降维坐标</label><select id="embedding"></select>
+          <div id="dimensionPair" class="pair" hidden>
+            <label>X 轴<select id="xDim"></select></label>
+            <button id="swapAxes" title="交换横纵轴"><i data-i="swap"></i></button>
+            <label>Y 轴<select id="yDim"></select></label>
+          </div>
+        </div>
+        <div class="field" id="sourceField"><label for="source">表达矩阵</label><select id="source"></select><p id="matrixNote"></p></div>
+        <div class="field" id="geneField">
+          <div class="line"><label for="search">基因</label><button id="clearGenes" class="smallLink">清空</button></div>
+          <div class="geneBox"><div id="chips"></div><input type="search" id="search" autocomplete="off" placeholder="搜索基因或粘贴列表" aria-label="搜索基因"></div>
+          <div id="results" class="pop" hidden></div><p id="geneHint">支持逗号、空格或换行分隔</p>
+          <div id="quickGenes" hidden></div>
+        </div>
+        <div class="field" id="sampleField"><label for="sample">横轴分组</label><select id="sample"></select></div>
+        <div class="field" id="groupField">
+          <div class="line"><label id="groupLabel" for="group">着色字段</label><button class="smallLink" id="useSample">按样本着色</button></div>
+          <select id="group"></select>
+          <div class="segmented" id="scaleMode" hidden><button data-mode="cat">分类</button><button data-mode="num">连续</button></div>
+        </div>
+        <div class="field" id="splitField"><label for="split">分面显示</label><select id="split"></select></div>
+        <div class="field" id="barField"><label>统计方式</label><div class="segmented" id="barMode"><button data-mode="pct">细胞占比</button><button data-mode="count">细胞数量</button></div></div>
+        <div id="tissueControls" hidden>
+          <div class="line"><label for="angle">切片旋转</label><button class="smallLink" id="angleReset">复位</button></div>
+          <div class="turns">
+            <button class="outline" id="turnLeft" title="逆时针 90°"><i data-i="reset"></i>90°</button>
+            <div class="degrees"><input id="angle" type="number" min="-360" max="360" step="any" aria-label="顺时针旋转角度"><span>°</span></div>
+            <button class="outline" id="turnRight" title="顺时针 90°"><i data-i="reset"></i>90°</button>
+          </div>
+          <input type="range" id="rotate" min="-180" max="180" step="1" aria-label="拖动调整角度">
+          <p id="angleHint" class="sliceNote"></p>
+          <div id="imageTools">
+            <label class="imageToggle"><input id="showImage" type="checkbox">组织底图</label>
+            <label class="slider" id="imageStrength">底图强度<input id="imageAlpha" type="range" min="0" max="1" step=".01"><output for="imageAlpha"></output></label>
+            <label class="imageToggle"><input id="cropImage" type="checkbox">聚焦当前切片的采样区</label>
+          </div>
+          <p id="noImage" class="sliceNote" hidden>仅有空间坐标，无匹配的组织底图。</p>
+          <label class="slider">点直径<input type="range" id="spotScale" min=".1" max="3" step=".05"><output for="spotScale"></output></label>
+          <label class="slider">点不透明度<input type="range" id="spotAlpha" min=".05" max="1" step=".01"><output for="spotAlpha"></output></label>
+          <label class="imageToggle" id="zeros"><input id="hideZero" type="checkbox">隐藏表达值为 0 的点</label>
+        </div>
+        <button id="filterButton" class="outline"><i data-i="filter"></i><span id="filterText">筛选细胞</span><i data-i="right"></i></button>
+      </section>
+      <section>
+        <div class="sectionHead"><i data-i="palette"></i>图形样式</div>
+        <div class="field" id="paletteField">
+          <div class="line"><label id="paletteLabel">分类配色</label><button class="smallLink" id="resetColors" hidden>还原颜色</button></div>
+          <button id="paletteButton" class="outline"></button><div class="pop" id="paletteMenu" hidden></div>
+        </div>
+        <div id="colorTools" hidden>
+          <div class="toneHead"><label>低值</label><button id="reverse" class="smallLink" title="反转色阶">反转颜色</button><label>高值</label></div>
+          <div id="colorTrack"><div id="colorBar"></div>
+            <input type="color" id="colorLow" aria-label="低值颜色" title="低值颜色">
+            <input type="color" id="colorMid" aria-label="中间色" title="中间色">
+            <input type="color" id="colorHigh" aria-label="高值颜色" title="高值颜色">
+          </div>
+          <label class="slider" title="控制中间色在渐变中的位置">中间色位置<input type="range" id="midpoint" min=".05" max=".95" step=".01"><output for="midpoint"></output></label>
+          <label class="slider" title="γ 小于 1 时更容易看到低值变化，大于 1 时突出高值">伽马 γ<input type="range" id="gamma" min=".2" max="3" step=".05"><output for="gamma"></output></label>
+          <div class="presets"><button id="faint">突出低表达</button><button id="strong">突出高表达</button><button id="resetRamp">重置</button></div>
+          <div class="field"><label for="colorRange">颜色范围</label>
+            <select id="colorRange"><option value="auto">自动 · 全部数值</option><option value="quantile">按百分位截断</option><option value="manual">指定数值范围</option></select>
+            <div class="pair limits" id="rangeValues" hidden>
+              <label><span id="lowLabel">下限</span><input type="number" id="rangeLow" step="any" placeholder="自动"></label>
+              <label><span id="highLabel">上限</span><input type="number" id="rangeHigh" step="any" placeholder="自动"></label>
+            </div>
+            <p id="rangeNote"></p>
+          </div>
+        </div>
+        <div id="pointField">
+          <label class="slider">点大小<input type="range" id="size" min=".1" max="4" step=".1"><output for="size"></output></label>
+          <label class="slider">不透明度<input type="range" id="alpha" min=".1" max="1" step=".01"><output for="alpha"></output></label>
+        </div>
+        <div id="toggles"></div>
+        <div class="field" id="colField"><label for="columns">每行面板数</label><select id="columns"><option value="">自动</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div class="field"><label for="title">图标题</label><input id="title" maxlength="160" placeholder="选填，随图片导出"></div>
+      </section>
+    </div>
+  </aside>
+  <main>
+    <nav id="tabs">
+      <button data-view="cluster"><i data-i="scatter"></i>分群与样本</button>
+      <button data-view="feature"><i data-i="gene"></i>基因表达</button>
+      <button data-view="spatial" id="spatialTab" title="SpatialFeaturePlot"><i data-i="tissue"></i>空间表达</button>
+      <button data-view="violin"><i data-i="violin"></i>小提琴图</button>
+      <button data-view="composition"><i data-i="bar"></i>组成柱状图</button>
+      <button data-view="dot"><i data-i="dot"></i>气泡图</button>
+      <button id="compare" title="同时查看多个对象"><i data-i="compare"></i>并排比较</button>
+    </nav>
+    <div id="documents" hidden>
+      <div id="docTabs" role="tablist" aria-label="已打开的数据"></div>
+      <button id="addFile" title="添加文件"><i data-i="plus"></i></button>
+      <button id="syncOptions" title="将本图的图形类型、基因和颜色设置应用到其他数据，保留各自的分组、筛选和表达层" hidden>同步图形与配色</button>
+    </div>
+    <div id="notice" hidden></div>
+    <div id="boards">
+    <article id="figure">
+      <div class="docTitle" id="activeTitle" hidden></div>
+      <div class="tools">
+        <h1 id="plotName">UMAP</h1><span class="tag" id="plotCount"></span>
+        <div class="spacer"></div>
+        <button id="minus" title="缩小"><i data-i="minus"></i></button>
+        <button id="zoom" title="还原大小">100%</button>
+        <button id="plus" title="放大"><i data-i="plus"></i></button>
+        <button id="popout" title="在独立窗口重新打开此数据"><i data-i="window"></i></button>
+        <button id="full" title="展开画布"><i data-i="full"></i></button>
+      </div>
+      <div class="content">
+        <div id="viewport" class="viewport"><div id="canvas" class="canvas"><img class="graph" alt="矢量绘图预览" id="graph" draggable="false" hidden></div></div>
+        <div class="legend" hidden id="legend">
+          <div class="line"><strong id="legendTitle">图例</strong><button id="stat" title="切换按占比排序">占比 ↓</button></div><div id="legendList" class="legendList"></div>
+        </div>
+        <div id="error" hidden></div>
+        <div class="busy" id="busy"><span class="spin"></span>正在绘制…</div>
+      </div>
+      <footer><i data-i="info"></i><span id="caption">读取本地对象中保存的坐标</span><span class="spacer"></span><button id="summary"><i data-i="table"></i>导出数据表</button></footer>
+    </article>
+    </div>
+  </main>
+</div>
+<div id="hover" hidden></div><div id="toast" hidden></div>
+<dialog id="fileDialog">
+  <div class="dialogHead">打开本地数据<button class="close" aria-label="关闭">×</button></div>
+  <p>选择已处理的 Seurat、SingleCellExperiment 或 AnnData 文件。请仅打开可信来源的 RDS。</p>
+  <div class="segmented" id="where"><button id="inPlace" class="active">添加到当前窗口</button><button id="inWindow">在新窗口打开</button></div>
+  <button class="picker" id="browse"><i data-i="folder"></i><strong>选择 RDS 或 H5AD 文件</strong><span>可多选，分别保留每份数据的设置</span></button>
+  <label for="path">也可以粘贴完整路径，每行一个文件</label><textarea id="path" rows="2" placeholder="D:\data\sample.rds" autocomplete="off"></textarea>
+  <p id="loadStatus" aria-live="polite"></p>
+  <p class="problem" id="loadError"></p>
+  <div class="dialogActions"><button id="demo" class="text">使用模拟数据</button><button class="primary" id="load">打开文件</button></div>
+</dialog>
+<dialog id="filterDialog">
+  <div class="dialogHead">筛选细胞<button class="close" aria-label="关闭">×</button></div>
+  <p>只保留勾选的细胞。所有图和导出表格都会应用这一筛选。</p>
+  <select id="filterField" aria-label="筛选字段"></select>
+  <div class="line"><button class="smallLink" id="selectAll">全选</button><button class="smallLink" id="selectNone">清空</button><span id="keepCount"></span></div>
+  <div id="levels"></div>
+  <div class="dialogActions"><button class="text" id="unfilter">移除筛选</button><button class="primary" id="applyFilter">应用筛选</button></div>
+</dialog>
+<dialog id="helpDialog">
+  <div class="dialogHead">使用帮助<button class="close" aria-label="关闭">×</button></div>
+  <h3>选数据和分群</h3><p>在「打开数据」中选文件，或把文件拖到启动脚本上。Seurat 展示 meta.data 的原列名以及 active.ident，AnnData 展示 obs。orig.ident、sample 常表示样本，实际含义以文件为准。分面可把样本并排对照。</p>
+  <h3>空间表达</h3><p>选择切片和基因，将保存的表达值画在原始空间位置。未选基因时显示采样位置。可改用分群或区域字段着色。点径仅作显示，若缺原始直径则按相邻点间距估算。</p>
+  <p>合并对象可按图名逐张查看。「全部切片」按切片分别画图，同一基因共用色阶。旋转时底图与点位一起转，原图名和条形码保持不变。关闭组织底图可导出全矢量图。CSV 保留原显示坐标、旋转坐标与选中点的原始层值，包含隐藏的零值点。</p>
+  <h3>投影、缩放与比较</h3><p>降维坐标选 pca 或 X_pca，再选择横轴和纵轴的 PC。滚轮围绕鼠标缩放，按住左键拖动，双击复位。放大只改变预览。多选文件后可并排比较，点击任一图切换控制和导出对象。「新窗口」可单独加载文件，图内的窗口按钮可在独立窗口重新打开当前数据。</p>
+  <p>各文件沿用自己的坐标系、分组和矩阵。同步图形与配色时会复制图形类型、基因、色阶和点样式，缺失的基因会提示。比较表达强弱前请确认各对象的表达层可比，并指定相同的颜色上下限。</p>
+  <h3>查看表达</h3><p>输入基因名后按回车，可一次粘贴多个基因。每层直接使用保存的值，软件不进行归一化。小提琴图的白点是中位数，黑线为四分位距。气泡颜色表示均值，面积表示该层数值大于零的细胞比例。缩放或中心化后的正值比例不能当作检出率。</p>
+  <p>在「图形样式」调整渐变、伽马与上下限。数值超出色阶时用端点颜色显示，原始数值和汇总统计不变。低表达增强可能同时放大背景信号，请结合实际读数判断。</p>
+  <h3>作图与导出</h3><p>鼠标停在散点上可看细胞信息，点击图例色块可改色。放大仅影响预览。PDF 和 SVG 保留矢量图元，PNG 和 TIFF 可选分辨率。文件保存到浏览器下载位置。组成比例以筛选后各横轴组的细胞数为分母。</p>
+  <p>本工具沿用已有坐标和注释。模拟数据只供试用。关闭网页约 4 分钟后本地服务退出，也可在这里直接退出。</p>
+  <div class="dialogActions"><button class="text" id="quit">退出程序</button><button class="primary close">知道了</button></div>
+</dialog>
+</body></html>
