@@ -2,7 +2,6 @@
 from http.client import HTTPConnection
 import json
 import os
-from pathlib import Path
 import re
 import tempfile
 import threading
@@ -49,10 +48,10 @@ class Languages(unittest.TestCase):
             t=threading.Thread(target=service.serve_forever,daemon=True)
             t.start()
             try:
-                def request(path, **params):
+                def request(endpoint, **params):
                     conn=HTTPConnection("127.0.0.1",service.server_port,timeout=15)
                     try:
-                        conn.request("POST",path,json.dumps(params),{"X-Studio":service.token})
+                        conn.request("POST",endpoint,json.dumps(params),{"X-Studio":service.token})
                         response=conn.getresponse()
                         return response.status,json.load(response)
                     finally:
